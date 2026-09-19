@@ -5,12 +5,14 @@ import com.transport.travelbookingsystem.models.TravelPlans;
 import com.transport.travelbookingsystem.services.TransportScheduleService;
 import com.transport.travelbookingsystem.services.TravelPlanService;
 import com.transport.travelbookingsystem.handlers.SessionHandler;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpSession;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -20,68 +22,184 @@ public class TravelPlanController {
 
     @Autowired
     private TravelPlanService travelPlanService;
+
     @Autowired
     private TransportScheduleService transportScheduleService;
 
 
     @GetMapping("/create")
-    public String createTravelPlanPage(HttpSession session, Model model) {
-        String loggedUser = SessionHandler.getUsernameSession(session);
-        if (loggedUser == null) return "redirect:/login";  
+    public String createTravelPlanPage(
+            HttpSession session,
+            Model model) {
+
+        String loggedUser =
+                SessionHandler.getUsernameSession(session);
+
+        if (loggedUser == null) {
+            return "redirect:/login";
+        }
 
         model.addAttribute("loggedUser", loggedUser);
-        System.out.println(transportScheduleService.getAll());
-        model.addAttribute("mediumOfTravels", transportScheduleService.getAll());
-        return "bookingform";  // This is the form page where users can fill in travel details
+
+        model.addAttribute(
+                "mediumOfTravels",
+                transportScheduleService.getAll()
+        );
+
+        return "bookingform";
     }
 
-    
+
     @PostMapping("/create")
-    public String createTravelPlan(String username,String destination,Long mediumOfTravelId,Long hotelId, HttpSession session, Model model) {
-        String loggedUser = SessionHandler.getUsernameSession(session);
-        if (loggedUser == null) return "redirect:/login";  
+    public String createTravelPlan(
+            @RequestParam("destination")
+            String destination,
 
-        TravelPlans travelPlan=new TravelPlans(username,destination,mediumOfTravelId,hotelId);
+            @RequestParam("mediumOfTravelId")
+            Long mediumOfTravelId,
+
+            @RequestParam(value = "hotelId",
+                    required = false)
+            Long hotelId,
+
+            HttpSession session) {
+
+        String loggedUser =
+                SessionHandler.getUsernameSession(session);
+
+        if (loggedUser == null) {
+            return "redirect:/login";
+        }
+
+        Optional<TransportSchedules> transport =
+                transportScheduleService
+                        .findById(mediumOfTravelId);
+
+        if (transport.isEmpty()) {
+            return "redirect:/travel/create?error=transport";
+        }
+
+        TravelPlans travelPlan =
+                new TravelPlans(
+                        loggedUser,
+                        destination,
+                        mediumOfTravelId,
+                        hotelId
+                );
+
         travelPlan.setUsername(loggedUser);
-        TravelPlans createdTravelPlan = travelPlanService.saveTravelPlan(travelPlan);
 
-        
-        model.addAttribute("travelPlan", createdTravelPlan);
-        Long travelPlanId=createdTravelPlan.getId();
-        return "redirect:/travel/plans/"+travelPlanId;  
+        TravelPlans createdTravelPlan =
+                travelPlanService.saveTravelPlan(travelPlan);
+
+        return "redirect:/travel/plans/"
+                + createdTravelPlan.getId();
     }
+
 
     @GetMapping("/plans")
-    public String viewTravelPlans(HttpSession session, Model model) {
-        String loggedUser = SessionHandler.getUsernameSession(session);
-        if (loggedUser == null) return "redirect:/login";  
-       
-        List<TravelPlans> travelPlans = travelPlanService.findByUser(loggedUser);
-        model.addAttribute("currentPlan",travelPlans.isEmpty()?null:travelPlans.removeLast());
-        model.addAttribute("previousPlans", travelPlans);
-        return "viewTravelPlans";  
+    public String viewTravelPlans(
+            HttpSession session,
+            Model model) {
+
+        String loggedUser =
+                SessionHandler.getUsernameSession(session);
+
+        if (loggedUser == null) {
+            return "redirect:/login";
+        }
+
+        List<TravelPlans> travelPlans =
+                travelPlanService.findByUser(loggedUser);
+
+        TravelPlans currentPlan = null;
+
+        if (!travelPlans.isEmpty()) {
+            currentPlan =
+                    travelPlans.get(travelPlans.size() - 1);
+
+            if (travelPlans.size() > 1) {
+                travelPlans =
+                        travelPlans.subList(
+                                0,
+                                travelPlans.size() - 1
+                        );
+            } else {
+                travelPlans.clear();
+            }
+        }
+
+        model.addAttribute(
+                "currentPlan",
+                currentPlan
+        );
+
+        model.addAttribute(
+                "previousPlans",
+                travelPlans
+        );
+
+        return "viewTravelPlans";
     }
 
+
     @GetMapping("/plans/{id}")
-    public String viewTravelPlanDetails(@PathVariable("id") Long travelPlanId, HttpSession session, Model model) {
-        String loggedUser = SessionHandler.getUsernameSession(session);
-        if (loggedUser == null) return "redirect:/login"; 
-    
-        
-        Optional<TravelPlans> optionalTravelPlan = travelPlanService.findById(travelPlanId);
-    
-        if (optionalTravelPlan.isPresent()) {
-            
-            TravelPlans travelPlan = optionalTravelPlan.get();
-            Optional<TransportSchedules> optionalTransportSchedule=transportScheduleService.findById(travelPlan.getMediumOfTravelId());
-            model.addAttribute("mediumOfTravel",optionalTransportSchedule.get());
-            model.addAttribute("travelPlan", travelPlan);
-            return "viewTravelPlan";  
-        } else {
-           
-            model.addAttribute("errorMessage", "Travel plan not found");
-            return "errorPage";  
+    public String viewTravelPlanDetails(
+            @PathVariable("id") Long travelPlanId,
+            HttpSession session,
+            Model model) {
+
+        String loggedUser =
+                SessionHandler.getUsernameSession(session);
+
+        if (loggedUser == null) {
+            return "redirect:/login";
         }
+
+        Optional<TravelPlans> optionalTravelPlan =
+                travelPlanService.findById(travelPlanId);
+
+        if (optionalTravelPlan.isEmpty()) {
+            model.addAttribute(
+                    "errorMessage",
+                    "Travel plan not found."
+            );
+
+            return "errorPage";
+        }
+
+        TravelPlans travelPlan =
+                optionalTravelPlan.get();
+
+        if (!loggedUser.equals(
+                travelPlan.getUsername())) {
+
+            model.addAttribute(
+                    "errorMessage",
+                    "You are not allowed to view this trip."
+            );
+
+            return "errorPage";
+        }
+
+        Optional<TransportSchedules> optionalTransport =
+                transportScheduleService.findById(
+                        travelPlan.getMediumOfTravelId()
+                );
+
+        model.addAttribute(
+                "travelPlan",
+                travelPlan
+        );
+
+        if (optionalTransport.isPresent()) {
+
+            model.addAttribute(
+                    "mediumOfTravel",
+                    optionalTransport.get()
+            );
+        }
+
+        return "viewTravelPlan";
     }
-    
 }

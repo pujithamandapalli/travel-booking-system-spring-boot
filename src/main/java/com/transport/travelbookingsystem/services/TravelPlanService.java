@@ -15,19 +15,62 @@ public class TravelPlanService {
     @Autowired
     private TravelPlanRepository travelPlanRepository;
 
+
+    // ==============================
+    // FIND TRIP BY ID
+    // ==============================
+
     public Optional<TravelPlans> findById(Long id) {
+
         return travelPlanRepository.findById(id);
     }
 
-    public List<TravelPlans> findByUser(String username) {
-        return travelPlanRepository.findByUsername(username);
+
+    // ==============================
+    // FIND USER'S TRIPS
+    // ==============================
+
+    public List<TravelPlans> findByUser(
+            String username) {
+
+        return travelPlanRepository
+                .findByUsername(username);
     }
 
-    public TravelPlans saveTravelPlan(TravelPlans travelPlan) {
-        return travelPlanRepository.save(travelPlan);
+
+    // ==============================
+    // FIND TRIPS BY DESTINATION
+    // ==============================
+
+    public List<TravelPlans> findByDestination(
+            String destination) {
+
+        return travelPlanRepository
+                .findByDestinationIgnoreCase(
+                        destination
+                );
     }
+
+
+    // ==============================
+    // SAVE TRAVEL PLAN
+    // ==============================
+
+    public TravelPlans saveTravelPlan(
+            TravelPlans travelPlan) {
+
+        return travelPlanRepository
+                .save(travelPlan);
+    }
+
+
+    // ==============================
+    // DELETE TRAVEL PLAN
+    // ==============================
 
     public void deleteTravelPlan(Long id) {
-        travelPlanRepository.deleteById(id);
+
+        travelPlanRepository
+                .deleteById(id);
     }
 }

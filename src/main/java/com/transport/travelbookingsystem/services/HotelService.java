@@ -15,34 +15,59 @@ public class HotelService {
     @Autowired
     private HotelRepository hotelRepository;
 
-    // Find hotels by location
     public List<Hotels> findByLocation(String location) {
-        return hotelRepository.findByLocation(location); // Assuming the repository has this method
+
+        if (location == null ||
+                location.trim().isEmpty()) {
+
+            return hotelRepository.findAll();
+        }
+
+        return hotelRepository
+                .findByLocationContainingIgnoreCase(
+                        location.trim()
+                );
     }
 
-    // Find hotels by hotel name
-    public List<Hotels> findByHotelName(String hotelName) {
-        return hotelRepository.findByHotelName(hotelName); // Case insensitive search
+    public List<Hotels> findByHotelName(
+            String hotelName) {
+
+        if (hotelName == null ||
+                hotelName.trim().isEmpty()) {
+
+            return hotelRepository.findAll();
+        }
+
+        return hotelRepository
+                .findByHotelNameContainingIgnoreCase(
+                        hotelName.trim()
+                );
     }
 
-    // Save a new hotel or update an existing one
     public Hotels saveHotel(Hotels hotel) {
-        return hotelRepository.save(hotel); // Save or update hotel
+        return hotelRepository.save(hotel);
     }
 
-    // Delete a hotel by ID
     public void deleteHotel(Long id) {
-        Optional<Hotels> hotel = hotelRepository.findById(id);
+
+        Optional<Hotels> hotel =
+                hotelRepository.findById(id);
+
         if (hotel.isPresent()) {
-            hotelRepository.deleteById(id); // Delete the hotel if found
+            hotelRepository.deleteById(id);
         } else {
-            // Handle case where hotel is not found (optional)
-            throw new IllegalArgumentException("Hotel with id " + id + " not found");
+            throw new IllegalArgumentException(
+                    "Hotel with id "
+                    + id
+                    + " not found"
+            );
         }
     }
 
-    // Get a hotel by ID (for details or booking purposes)
     public Hotels findById(Long id) {
-        return hotelRepository.findById(id).orElse(null); // Return null if not found
+
+        return hotelRepository
+                .findById(id)
+                .orElse(null);
     }
 }

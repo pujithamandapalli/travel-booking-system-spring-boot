@@ -1,0 +1,443 @@
+<%
+    String loggedUser = (String) session.getAttribute("username");
+
+    if (loggedUser == null) {
+        loggedUser = "User";
+    }
+
+    Long unreadMessageCount =
+        (Long) request.getAttribute("unreadMessageCount");
+
+    if (unreadMessageCount == null) {
+        unreadMessageCount = 0L;
+    }
+%>
+
+<style>
+
+    .tm-navbar {
+        width: 100%;
+        min-height: 70px;
+        background: #0f766e;
+        color: white;
+        display: flex;
+        align-items: center;
+        padding: 0 6%;
+        box-sizing: border-box;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+        position: relative;
+        z-index: 1000;
+    }
+
+    .tm-logo {
+        color: white;
+        text-decoration: none;
+        font-size: 24px;
+        font-weight: bold;
+        white-space: nowrap;
+        margin-right: 30px;
+    }
+
+    .tm-nav-links {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex: 1;
+    }
+
+    .tm-nav-links a {
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: 0.2s;
+    }
+
+    .tm-nav-links a:hover {
+        opacity: 0.75;
+    }
+
+    .message-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        margin-left: 4px;
+        background: #dc2626;
+        color: white;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: bold;
+        line-height: 18px;
+    }
+
+    .tm-profile-wrapper {
+        position: relative;
+        margin-left: auto;
+    }
+
+    .tm-profile-button {
+        border: none;
+        background: rgba(255,255,255,0.12);
+        color: white;
+        padding: 7px 13px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .tm-profile-button:hover {
+        background: rgba(255,255,255,0.22);
+    }
+
+    .tm-profile-icon {
+        width: 32px;
+        height: 32px;
+        background: white;
+        color: #0f766e;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .tm-arrow {
+        font-size: 11px;
+    }
+
+    .tm-dropdown {
+        display: none;
+        position: absolute;
+        top: 48px;
+        right: 0;
+        width: 240px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.20);
+        overflow: hidden;
+        z-index: 9999;
+    }
+
+    .tm-dropdown.show {
+        display: block;
+    }
+
+    .tm-profile-header {
+        padding: 16px;
+        background: #f0fdfa;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .tm-profile-header strong {
+        display: block;
+        color: #0f766e;
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+
+    .tm-profile-header span {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .tm-dropdown a {
+        display: block;
+        padding: 13px 16px;
+        color: #374151;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .tm-dropdown a:hover {
+        background: #f0fdfa;
+        color: #0f766e;
+    }
+
+    .tm-logout-form {
+        margin: 0;
+        padding: 0;
+    }
+
+    .tm-logout {
+        width: 100%;
+        border: none;
+        border-top: 1px solid #eeeeee;
+        background: white;
+        color: #dc2626;
+        text-align: left;
+        padding: 13px 16px;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .tm-logout:hover {
+        background: #fef2f2;
+    }
+
+    @media (max-width: 1100px) {
+
+        .tm-navbar {
+            flex-wrap: wrap;
+            padding: 12px 4%;
+            gap: 10px;
+        }
+
+        .tm-logo {
+            margin-right: 10px;
+        }
+
+        .tm-nav-links {
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+    }
+
+</style>
+
+
+<div class="tm-navbar">
+
+
+    <!-- LOGO -->
+
+    <a
+        href="<%= request.getContextPath() %>/user/dashboard"
+        class="tm-logo">
+
+        TravelMate
+
+    </a>
+
+
+    <!-- NAVIGATION -->
+
+    <div class="tm-nav-links">
+
+
+        <a href="<%= request.getContextPath() %>/user/dashboard">
+            Dashboard
+        </a>
+
+
+        <a href="<%= request.getContextPath() %>/travel/create">
+            Plan Trip
+        </a>
+
+
+        <a href="<%= request.getContextPath() %>/travel/plans">
+            My Trips
+        </a>
+
+
+        <a href="<%= request.getContextPath() %>/hotel/search">
+            Hotels
+        </a>
+
+
+        <a href="<%= request.getContextPath() %>/hotel/myBookings">
+            My Bookings
+        </a>
+
+
+        <a href="<%= request.getContextPath() %>/travelmate/profile">
+            TravelMate
+        </a>
+
+
+        <a href="<%= request.getContextPath() %>/travelmate/matches">
+            Find TravelMates
+        </a>
+
+
+        <a href="<%= request.getContextPath() %>/travelmate/friends">
+            My TravelMates
+        </a>
+
+
+        <!-- SEPARATE MESSAGES SECTION -->
+
+        <a href="<%= request.getContextPath() %>/travelmate/messages">
+
+            Messages
+
+            <% if (unreadMessageCount > 0) { %>
+
+                <span class="message-badge">
+                    <%= unreadMessageCount %>
+                </span>
+
+            <% } %>
+
+        </a>
+
+
+        <a href="<%= request.getContextPath() %>/travelmate/requests">
+            Requests
+        </a>
+
+
+    </div>
+
+
+    <!-- PROFILE -->
+
+    <div class="tm-profile-wrapper">
+
+
+        <button
+            type="button"
+            class="tm-profile-button"
+            onclick="toggleTravelMateDropdown()">
+
+            <span class="tm-profile-icon">
+                &#128100;
+            </span>
+
+            <span>
+                <%= loggedUser %>
+            </span>
+
+            <span class="tm-arrow">
+                &#9660;
+            </span>
+
+        </button>
+
+
+        <div
+            id="tmProfileDropdown"
+            class="tm-dropdown">
+
+
+            <div class="tm-profile-header">
+
+                <strong>
+                    <%= loggedUser %>
+                </strong>
+
+                <span>
+                    TravelMate Account
+                </span>
+
+            </div>
+
+
+            <a href="<%= request.getContextPath() %>/user/profile">
+                &#128100; My Profile
+            </a>
+
+
+            <a href="<%= request.getContextPath() %>/travelmate/profile">
+                &#129309; TravelMate Profile
+            </a>
+
+
+            <a href="<%= request.getContextPath() %>/travelmate/matches">
+                &#128269; Find TravelMates
+            </a>
+
+
+            <a href="<%= request.getContextPath() %>/travelmate/friends">
+                &#129309; My TravelMates
+            </a>
+
+
+            <!-- SEPARATE MESSAGES -->
+
+            <a href="<%= request.getContextPath() %>/travelmate/messages">
+
+                &#128172; Messages
+
+                <% if (unreadMessageCount > 0) { %>
+
+                    <span class="message-badge">
+                        <%= unreadMessageCount %>
+                    </span>
+
+                <% } %>
+
+            </a>
+
+
+            <a href="<%= request.getContextPath() %>/travelmate/requests">
+                &#128233; Connection Requests
+            </a>
+
+
+            <a href="<%= request.getContextPath() %>/hotel/myBookings">
+                &#127976; My Bookings
+            </a>
+
+
+            <a href="<%= request.getContextPath() %>/user/change-password">
+                &#128274; Change Password
+            </a>
+
+
+            <form
+                action="<%= request.getContextPath() %>/logout"
+                method="post"
+                class="tm-logout-form">
+
+                <button
+                    type="submit"
+                    class="tm-logout">
+
+                    &#128682; Logout
+
+                </button>
+
+            </form>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function toggleTravelMateDropdown() {
+
+    const dropdown =
+        document.getElementById("tmProfileDropdown");
+
+    dropdown.classList.toggle("show");
+}
+
+
+document.addEventListener(
+    "click",
+    function(event) {
+
+        const wrapper =
+            document.querySelector(".tm-profile-wrapper");
+
+        const dropdown =
+            document.getElementById("tmProfileDropdown");
+
+        if (
+            wrapper &&
+            !wrapper.contains(event.target)
+        ) {
+
+            dropdown.classList.remove("show");
+
+        }
+
+    }
+);
+
+</script>

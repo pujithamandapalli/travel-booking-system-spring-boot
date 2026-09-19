@@ -1,100 +1,324 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@page import="com.transport.travelbookingsystem.models.Users"%>
+
 <!DOCTYPE html>
-<html lang="en">
+<html>
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User page</title>
-    <link rel="stylesheet" href="/css/profilestyle.css">
-    <script src="/js/index.js"></script>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile - TravelMate</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background: #f4f7fb;
+
+            color: #1f2937;
+        }
+
+        .container {
+            width: 88%;
+            max-width: 1000px;
+
+            margin: 35px auto;
+        }
+
+        .card {
+            background: white;
+
+            padding: 30px;
+
+            border-radius: 18px;
+
+            box-shadow:
+                0 5px 20px rgba(0,0,0,.06);
+        }
+
+        .card h1 {
+            margin-top: 0;
+
+            color: #0f766e;
+        }
+
+        table {
+            width: 100%;
+
+            border-collapse: collapse;
+
+            margin-top: 20px;
+        }
+
+        td {
+            padding: 15px;
+
+            border-bottom:
+                1px solid #eeeeee;
+        }
+
+        td:first-child {
+            font-weight: bold;
+
+            width: 35%;
+
+            color: #374151;
+        }
+
+        .buttons {
+            display: flex;
+
+            gap: 12px;
+
+            flex-wrap: wrap;
+
+            margin-top: 25px;
+        }
+
+        .button {
+            display: inline-block;
+
+            padding: 12px 18px;
+
+            background: #0f766e;
+
+            color: white;
+
+            border-radius: 8px;
+
+            text-decoration: none;
+        }
+
+        .button:hover {
+            background: #115e59;
+        }
+
+        .secondary {
+            background: #e6fffa;
+
+            color: #0f766e;
+        }
+
+        .secondary:hover {
+            background: #ccfbf1;
+        }
+
+        .success {
+            background: #dcfce7;
+
+            color: #166534;
+
+            padding: 12px;
+
+            border-radius: 8px;
+
+            margin-bottom: 20px;
+        }
+
+    </style>
+
 </head>
 
+
 <body>
-    <% 
-    Users user=(Users) request.getAttribute("user");
-     %>
-    <div class="container">
-        <div class="usernavbar">
-            <div class="navbar-brand">TravelMate</div>
-            <ul class="navbar-links">
-                <li><a href="/user/profile">Dashboard</a></li>
-                <li><a href="#packages">Booking Packages</a></li>
-                <li><a href="#gallery">TravelMate Gallery</a></li>
-                 <li><a href="/travel/plans">Your Plans</a></li>
-                <li><a href="/travel/create">Booking form</a></li>
-            </ul>
-            <div class="navbar-account">
-                <form action="/logout" method="post">
-                    <button type="submit">Logout</button>
-                </form>
-                
-            </div>
-        </div>
-        <div class="userinfo">
-            <div class="usersidebar">
-                <div class="greetinguser">
-                    <div class="userimage"><img src="/images/profilelogo.png"></div>
-                    <div class="hello ">Hello,</div>
-                    <div class="name "><span style="color:  rgba(183, 43, 0, 0.927);;"><%= user.getUsername() %></span></div>
 
-                </div>
-                <div class="logindetails"><a href="#profile">Profile Details</a></div>
-                <div class="logindetails"><a href="#logininfo">Login Details</a></div>
+<%@ include file="navbar.jspf" %>
+
+
+<%
+
+    Users user =
+        (Users)
+        request.getAttribute("user");
+
+
+    String aadhar =
+        user.getAadharNumber();
+
+
+    String maskedAadhar =
+        "Not provided";
+
+
+    if (aadhar != null &&
+        aadhar.length() >= 4) {
+
+        maskedAadhar =
+            "XXXX-XXXX-" +
+            aadhar.substring(
+                aadhar.length() - 4
+            );
+    }
+
+%>
+
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>
+            👤 My Profile
+        </h1>
+
+
+        <%
+
+            if ("true".equals(
+                request.getParameter(
+                    "updated"
+                )
+            )) {
+
+        %>
+
+            <div class="success">
+                Profile updated successfully.
             </div>
 
-            <div class="userdetails">
-                <div class="profile" id="profile">
-                    <h2>My Profile</h2>
-                    <table>
-                        <tr>
-                            <th>Your name: </th>
-                            <th><%= user.getName() %></th>
-                        </tr>
-                        <tr>
-                            <th>Your Email: </th>
-                            <th><%= user.getEmail() %></th>
-                        </tr>
-                        <tr>
-                            <th>Your citezenship: </th>
-                            <th><%= user.getCitizenship()  %></th>
-                        </tr>
-                        <tr>
-                            <th>Your aadhar number: </th>
-                            <th><%= user.getAadharNumber()  %></th>
-                        </tr>
-                        <tr>
-                            <th>Your age: </th>
-                            <th><%= user.getAge()%></th>
-                        </tr>
-                        <tr>
-                            <th>Your gender: </th>
-                            <th><%= user.getGender() %></th>
-                        </tr>
-                        <tr>
-                            <th>Your address: </th>
-                            <th><%= user.getAddress() %></th>
-                        </tr>
-                    </table>
-                </div>
-                <div class="logininfo" id="logininfo">
-                    <h2>My login info</h2>
-                    <table>
-                        <tr>
-                            <th>login Phone number: </th>
-                            <th><%= user.getPhoneNumber() %></th>
-                        </tr>
-                        <tr>
-                            <th>Profile Creation time: </th>
-                            <th><%= user.getCreatedAt()%></th>
-                        </tr>
-                        <tr><th><a href="#">Change Password?</a></th></tr>
-                    </table>
-                </div>
-                
+        <%
+
+            }
+
+        %>
+
+
+        <%
+
+            if ("true".equals(
+                request.getParameter(
+                    "passwordChanged"
+                )
+            )) {
+
+        %>
+
+            <div class="success">
+                Password changed successfully.
             </div>
+
+        <%
+
+            }
+
+        %>
+
+
+        <table>
+
+            <tr>
+                <td>Username</td>
+                <td>
+                    <%= user.getUsername() %>
+                </td>
+            </tr>
+
+
+            <tr>
+                <td>Name</td>
+                <td>
+                    <%= user.getName() %>
+                </td>
+            </tr>
+
+
+            <tr>
+                <td>Email</td>
+                <td>
+                    <%= user.getEmail() %>
+                </td>
+            </tr>
+
+
+            <tr>
+                <td>Phone</td>
+                <td>
+                    <%= user.getPhoneNumber() %>
+                </td>
+            </tr>
+
+
+            <tr>
+                <td>Citizenship</td>
+                <td>
+                    <%= user.getCitizenship() %>
+                </td>
+            </tr>
+
+
+            <tr>
+                <td>Aadhaar</td>
+                <td>
+                    <%= maskedAadhar %>
+                </td>
+            </tr>
+
+
+            <tr>
+                <td>Age</td>
+                <td>
+                    <%= user.getAge() %>
+                </td>
+            </tr>
+
+
+            <tr>
+                <td>Gender</td>
+                <td>
+                    <%= user.getGender() %>
+                </td>
+            </tr>
+
+
+            <tr>
+                <td>Address</td>
+                <td>
+                    <%= user.getAddress() %>
+                </td>
+            </tr>
+
+        </table>
+
+
+        <div class="buttons">
+
+            <a
+                class="button"
+                href="/user/edit-profile">
+
+                ✏️ Edit Profile
+
+            </a>
+
+
+            <a
+                class="button secondary"
+                href="/user/change-password">
+
+                🔐 Change Password
+
+            </a>
+
         </div>
+
     </div>
+
+</div>
+
 </body>
 
 </html>

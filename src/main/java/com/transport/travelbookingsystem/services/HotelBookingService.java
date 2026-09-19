@@ -10,6 +10,7 @@ import com.transport.travelbookingsystem.repositories.HotelRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -21,52 +22,124 @@ public class HotelBookingService {
     @Autowired
     private HotelRepository hotelRepository;
 
-    // Find bookings by travel plan ID
-    public List<HotelBookings> findByTravelPlanId(Long travelPlanId) {
-        return hotelBookingRepository.findByTravelPlanId(travelPlanId);
+
+    public List<HotelBookings> findByTravelPlanId(
+            Long travelPlanId) {
+
+        return hotelBookingRepository
+                .findByTravelPlanId(travelPlanId);
     }
 
-    // Save or update a hotel booking (including calculating total price)
-    public HotelBookings saveHotelBooking(HotelBookings hotelBooking) {
-        hotelBooking.setCreatedAt(LocalDateTime.now());
-        hotelBooking.setUpdatedAt(LocalDateTime.now());
-        return hotelBookingRepository.save(hotelBooking);
+
+    public HotelBookings saveHotelBooking(
+            HotelBookings hotelBooking) {
+
+        hotelBooking.setCreatedAt(
+                LocalDateTime.now()
+        );
+
+        hotelBooking.setUpdatedAt(
+                LocalDateTime.now()
+        );
+
+        return hotelBookingRepository.save(
+                hotelBooking
+        );
     }
 
-    // Delete a hotel booking by ID
+
     public void deleteHotelBooking(Long id) {
+
         hotelBookingRepository.deleteById(id);
     }
 
-    // Book a hotel: Takes username, hotelId, check-in and check-out dates, and travelPlanId
-    public void bookHotel(String username, Long hotelId, String checkInDate, String checkOutDate, int roomsBooked, Long travelPlanId) {
-        // Fetch hotel details
-        Hotels hotel = hotelRepository.findById(hotelId).orElse(null);
 
-        if (hotel != null) {
-            // Calculate total price (example: multiplying roomsBooked by price per night)
-            Double pricePerNight = hotel.getPricePerNight(); // assuming hotel has price per night
-            Double totalPrice = pricePerNight*(Double.valueOf(roomsBooked));
+    public HotelBookings bookHotel(
+            String username,
+            Long hotelId,
+            String checkInDate,
+            String checkOutDate,
+            int roomsBooked,
+            Long travelPlanId) {
 
-            // Create and save the booking
-            HotelBookings hotelBooking = new HotelBookings();
-            hotelBooking.setUsername(username);
-            hotelBooking.setHotelId(hotelId);
-            hotelBooking.setTravelPlanId(travelPlanId); // Use the provided travel plan ID
-            hotelBooking.setCheckInDate(LocalDate.parse(checkInDate));
-            hotelBooking.setCheckOutDate(LocalDate.parse(checkOutDate));
-            hotelBooking.setRoomsBooked(roomsBooked);
-            hotelBooking.setTotalPrice(totalPrice);
-            hotelBooking.setCreatedAt(LocalDateTime.now());
-            hotelBooking.setUpdatedAt(LocalDateTime.now());
+        Hotels hotel =
+                hotelRepository
+                        .findById(hotelId)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "Hotel not found"
+                                )
+                        );
 
-            // Save booking
-            hotelBookingRepository.save(hotelBooking);
+        LocalDate checkIn =
+                LocalDate.parse(checkInDate);
+
+        LocalDate checkOut =
+                LocalDate.parse(checkOutDate);
+
+        if (!checkOut.isAfter(checkIn)) {
+
+            throw new IllegalArgumentException(
+                    "Check-out date must be after check-in date"
+            );
         }
+
+        if (roomsBooked <= 0) {
+
+            throw new IllegalArgumentException(
+                    "At least one room is required"
+            );
+        }
+
+        if (roomsBooked >
+                hotel.getAvailableRooms()) {
+
+            throw new IllegalArgumentException(
+                    "Not enough rooms available"
+            );
+        }
+
+        long nights =
+                ChronoUnit.DAYS.between(
+                        checkIn,
+                        checkOut
+                );
+
+        double totalPrice =
+                hotel.getPricePerNight()
+                * roomsBooked
+                * nights;
+
+        HotelBookings booking =
+                new HotelBookings();
+
+        booking.setUsername(username);
+        booking.setHotelId(hotelId);
+        booking.setTravelPlanId(travelPlanId);
+        booking.setCheckInDate(checkIn);
+        booking.setCheckOutDate(checkOut);
+        booking.setRoomsBooked(roomsBooked);
+        booking.setTotalPrice(totalPrice);
+        booking.setCreatedAt(LocalDateTime.now());
+        booking.setUpdatedAt(LocalDateTime.now());
+
+        hotel.setAvailableRooms(
+                hotel.getAvailableRooms()
+                - roomsBooked
+        );
+
+        hotelRepository.save(hotel);
+
+        return hotelBookingRepository.save(
+                booking
+        );
     }
 
-    // Get all hotel bookings by username
-    public List<HotelBookings> getBookingsByUsername(String username) {
-        return hotelBookingRepository.findByUsername(username);
+
+    public List<HotelBookings> getBookingsByUsername(
+            String username) {
+
+        return hotelBookingRepository
+                .findByUsername(username);
     }
 }
